@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cyber Defense Grid (Next.js)
 
-## Getting Started
+Frontend-ul din `High-Fidelity Web App Design` a fost migrat și integrat în aplicația principală Next.js (`App Router`) într-o structură modulară, curată și gata de rulare.
 
-First, run the development server:
+## Ready To Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Aplicația pornește pe `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Verificări folosite pentru stabilitate:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+Ambele trec cu succes în starea curentă.
 
-To learn more about Next.js, take a look at the following resources:
+## Arhitectură
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1) App Router (entry points)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/page.tsx` -> landing page (`/`)
+- `app/loading/page.tsx` -> analiză intermediară (`/loading`)
+- `app/dashboard/page.tsx` -> dashboard final (`/dashboard`)
+- `app/layout.tsx` -> metadata + shell comun
+- `app/globals.css` -> tema globală, tokeni, fonturi, stiluri base
 
-## Deploy on Vercel
+### 2) Feature module (modular frontend)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Toată logica de UI pentru produs este izolată în:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/features/cyber-defense/pages/`
+  - `LandingPage.tsx`
+  - `LoadingState.tsx`
+  - `Dashboard.tsx`
+- `src/features/cyber-defense/components/`
+  - `RecentThreats.tsx`
+  - `ToxicityMeter.tsx`
+  - `SitrepPanel.tsx`
+  - `NetworkGraph.tsx`
+  - `ChatPanel.tsx`
+
+Acest design permite extindere simplă pe verticală (feature-based), fără să amesteci codul de prezentare cu infrastructura de routing.
+
+### 3) Assets
+
+- `public/assets/cyber-grid-bg.png` -> fundalul comun pentru ecrane.
+
+Importurile Figma de tip `figma:asset/...` au fost înlocuite cu asset static din `public` pentru compatibilitate totală cu Next.js.
+
+## Decizii Tehnice Importante
+
+- S-a înlocuit `react-router` cu navigare nativă Next (`useRouter` din `next/navigation`).
+- Componenta de graph (`react-force-graph-2d`) este încărcată dinamic cu `ssr: false` pentru a evita problemele de server rendering.
+- Componentele interactive folosesc `"use client"` explicit.
+- Folderul legacy `High-Fidelity Web App Design` este exclus din lint/typecheck pentru a păstra pipeline-ul aplicației principale curat.
+
+## Dependințe Frontend Noi
+
+- `lucide-react`
+- `motion`
+- `react-force-graph-2d`
+
+Acestea sunt deja incluse în `package.json`.
